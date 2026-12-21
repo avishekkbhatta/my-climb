@@ -46,6 +46,8 @@ h1,.num{letter-spacing:-.02em;font-weight:700}
 .done .chk{background:var(--ok);border-color:var(--ok);color:var(--card)}.chk svg{width:15px;height:15px}
 .done .name,.done .n1{text-decoration:line-through;color:var(--mut)}
 .cur{box-shadow:inset 0 0 0 1.500px var(--acc)}.done{color:inherit}
+.fsw{display:flex;width:100%;justify-content:space-between;align-items:center;gap:12px;padding:6px 4px 16px}.fsw i{width:48px;height:28px;border-radius:28px;background:var(--line);position:relative;flex:none;transition:background .2s}.fsw i::after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}.fsw[aria-checked=true] i{background:var(--acc)}.fsw[aria-checked=true] i::after{transform:translateX(20px)}
+.flex{padding:4px 16px}.frow{display:flex;width:100%;align-items:center;gap:12px;min-height:44px;border-bottom:1px solid var(--line)}.frow .name{flex:1;min-width:0;overflow-wrap:anywhere;padding:6px 0}.frow .chk{width:22px;height:22px}.frow .chk svg{width:12px;height:12px}.ftot{display:flex;justify-content:space-between;padding:13px 0;font-size:14px;color:var(--mut)}.ftot b{color:var(--ink)}
 .free{color:var(--mut);font-size:13px;padding:6px 14px 14px}
 .habit{display:block;width:100%;background:var(--card);border-radius:var(--r);padding:14px;margin-bottom:8px}.habit .h{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .pills{display:flex;gap:5px;margin-top:12px}.pills i{flex:1;height:8px;border-radius:4px;background:var(--line)}.pills .y{background:var(--ok)}
@@ -101,7 +103,7 @@ const PLANS=[[],[],[],[],[],[],[]];
 const plans=()=>S.plan||PLANS, plan=d=>plans()[dow(d)]||[];
 
 // ---------- storage: this browser first, then the account ----------
-const LISTS=['habitList','notes','watch','books','meals','groceries','exlog','todos','plan'];
+const LISTS=['habitList','notes','watch','books','meals','groceries','exlog','todos','plan','flex'];
 const ls=(k,f)=>{try{const v=localStorage.getItem(k);return v===null?f:(JSON.parse(v)??f)}catch(e){return f}};
 const lset=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const S={blocks:ls('blocks',{}),habits:ls('habits',{})}; LISTS.forEach(k=>S[k]=ls(k,k==='habitList'||k==='plan'?null:[]));
@@ -138,7 +140,7 @@ function onCloud(snap){
     if(!first&&dirty.has(id)) continue;
     if(id.startsWith('l-')){
       const l=id.slice(2); if(!LISTS.includes(l)||!Array.isArray(r.v)) continue;
-      if(first&&S[l]&&l!=='plan'){const idOf=x=>x.id||JSON.stringify([x.t,x.x,x.on,x.items,x.d===true?0:x.d]),have=new Set(r.v.map(idOf)),extra=S[l].filter(x=>!have.has(idOf(x)));S[l]=[...extra,...r.v];if(extra.length)dirty.set(id,1)}
+      if(first&&S[l]&&l!=='plan'){const idOf=x=>typeof x==='string'?x:x.id||JSON.stringify([x.t,x.x,x.on,x.items,x.d===true?0:x.d]),have=new Set(r.v.map(idOf)),extra=S[l].filter(x=>!have.has(idOf(x)));S[l]=[...extra,...r.v];if(extra.length)dirty.set(id,1)}
       else S[l]=r.v;
       lset(l,S[l]);
     }else if(id.startsWith('m-')){
@@ -163,10 +165,14 @@ function onCloud(snap){
 function connect(){if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});navigator.storage?.persist?.()}
 
 // ---------- progress ----------
+// A flexible day shows only what can move: no work or travel, breakfast or sleep, and no clock times.
+const isFlex=d=>S.flex.includes(ds(d));
+const movable=b=>b.c!=='work'&&!/^(sleep|wake|breakfast)/i.test(b.n);
+const dayBlocks=d=>isFlex(d)?plan(d).filter(movable):plan(d);
 const todosOn=k=>S.todos.filter(t=>t.on===k);
 function counts(d){ // [finished, planned] across blocks, habits and tasks
   const k=ds(d),B=S.blocks[k]||{},H=S.habits[k]||{},T=todosOn(k);
-  return [plan(d).filter(b=>B[b.k]).length+habs().filter(h=>H[h.id]).length+T.filter(t=>t.d).length,plan(d).length+habs().length+T.length];
+  return [dayBlocks(d).filter(b=>B[b.k]).length+habs().filter(h=>H[h.id]).length+T.filter(t=>t.d).length,dayBlocks(d).length+habs().length+T.length];
 }
 const share=d=>{const [a,b]=counts(d);return b?a/b:0};
 const activeDays=()=>[...new Set([...Object.keys(S.blocks),...Object.keys(S.habits),...S.todos.filter(t=>t.d).map(t=>t.on)])].filter(k=>counts(pd(k))[0]>0).sort();
@@ -201,6 +207,13 @@ function nowCard(){
   const end=cur?cur.s+cur.d:next?next.s:1440;
   return `<div class="now"><div class="t"><div class="k">Right now</div><div class="n">${cur?esc(cur.n):'Free time'}</div><div class="k">${next?'Next: '+esc(next.n)+', '+t12(next.s):'Last one for today'}</div></div><div class="left"><b class="num">${hm(end-m)}</b><span class="k">left</span></div></div>`;
 }
+function flexView(d){
+  const k=ds(d),B=S.blocks[k]||{};
+  const L=[...dayBlocks(d).map(b=>({n:b.n,m:b.d,c:b.c,on:!!B[b.k],a:'blk',v:b.k})),...todosOn(k).map(t=>({n:t.t,m:t.m,c:'task',on:t.d,a:'ttog',v:t.id}))];
+  const left=L.filter(x=>!x.on).reduce((a,x)=>a+x.m,0);
+  return `<div class="panel flex">${L.map(x=>`<button class="frow ${x.on?'done':''}" style="--c:var(--${x.c})" data-act="${x.a}" data-v="${esc(x.v)}" aria-pressed="${x.on}">${tick}<span class="name">${esc(x.n)}</span><span class="dur">${hm(x.m)}</span></button>`).join('')||'<div class="empty">Nothing to fit in today.</div>'}${L.length?`<div class="ftot"><span>${left?'Time still needed':'All done'}</span><b>${left?hm(left):''}</b></div>`:''}</div>`;
+}
+const addTask=()=>`<div class="add"><input id="in-todo" placeholder="Add a task" aria-label="Task"><select id="in-todom" aria-label="Time for the task">${[15,30,45,60,90,120].map(x=>`<option value="${x}" ${x===30?'selected':''}>${hm(x)}</option>`).join('')}</select><button class="btn" data-act="tadd">Add</button></div>`;
 function todayView(){
   const d=selDate(),k=ds(d),isT=k===ds(today),B=S.blocks[k]||{},n=new Date(),m=n.getHours()*60+n.getMinutes(),T=todosOn(k);
   let end=420,list='';
@@ -209,11 +222,11 @@ function todayView(){
     end=Math.max(end,b.s+b.d);
     list+=`<div class="item"><div class="time">${t12(b.s)}</div><button class="card ${B[b.k]?'done':''} ${isT&&m>=b.s&&m<b.s+b.d?'cur':''}" style="--c:var(--${b.c})" data-act="blk" data-v="${esc(b.k)}" aria-pressed="${!!B[b.k]}">${tick}<span class="txt"><span class="name">${esc(b.n)}</span><span class="meta">${esc(b.note)||'Until '+t12(b.s+b.d)}</span></span><span class="dur">${hm(b.d)}</span></button></div>`;
   }
-  return head(isT?'Today':d.toLocaleDateString('en-CA',{weekday:'long'}),d.toLocaleDateString('en-CA',{weekday:'long',month:'long',day:'numeric'}),ring(share(d)))+strip()+`<div class="wrap">${isT?`<div class="panel" id="now">${nowCard()}</div>`:''}
+  return head(isT?'Today':d.toLocaleDateString('en-CA',{weekday:'long'}),d.toLocaleDateString('en-CA',{weekday:'long',month:'long',day:'numeric'}),ring(share(d)))+strip()+`<div class="wrap"><button class="fsw" role="switch" aria-checked="${isFlex(d)}" data-act="flex"><span><span class="name">Flexible day</span><span class="meta">Just the list, no set times</span></span><i></i></button>`+(isFlex(d)?`${flexView(d)}${addTask()}<div class="sync" id="sync">${syncMsg}</div></div>`:`${isT?`<div class="panel" id="now">${nowCard()}</div>`:''}
   <div class="sec"><span>Tasks for ${isT?'today':md(d)}</span><small>${T.length?hm(T.reduce((a,t)=>a+t.m,0))+' planned':''}</small></div>
   ${T.map(t=>`<div class="row ${t.d?'done':''}" style="--c:var(--task)"><button data-act="ttog" data-v="${esc(t.id)}" aria-label="Mark ${esc(t.t)} done">${tick}</button><span class="n1">${esc(t.t)}</span><span class="dur">${hm(t.m)}</span><button class="x" data-act="tdel" data-v="${esc(t.id)}" aria-label="Delete">×</button></div>`).join('')}
-  <div class="add"><input id="in-todo" placeholder="Add a task" aria-label="Task"><select id="in-todom" aria-label="Time for the task">${[15,30,45,60,90,120].map(x=>`<option value="${x}" ${x===30?'selected':''}>${hm(x)}</option>`).join('')}</select><button class="btn" data-act="tadd">Add</button></div>
-  <div class="sec"><span>Schedule <small>${plan(d).filter(b=>B[b.k]).length} of ${plan(d).length} done</small></span><button class="ghost" data-act="pedit">${U.editP?'Done':'Edit'}</button></div>${U.editP?planEditor(d):list||'<div class="empty">Nothing planned. Tap Edit to add time blocks, or bring your data over under More, Backup.</div>'}<div class="sync" id="sync">${syncMsg}</div></div>`;
+  ${addTask()}
+  <div class="sec"><span>Schedule <small>${plan(d).filter(b=>B[b.k]).length} of ${plan(d).length} done</small></span><button class="ghost" data-act="pedit">${U.editP?'Done':'Edit'}</button></div>${U.editP?planEditor(d):list||'<div class="empty">Nothing planned. Tap Edit to add time blocks, or bring your data over under More, Backup.</div>'}<div class="sync" id="sync">${syncMsg}</div></div>`);
 }
 // Schedule editor: changes repeat every week on that weekday. A block keeps its key, so past ticks stay with it.
 const opts=(o,v)=>o.map(([a,b])=>`<option value="${a}" ${String(a)===String(v)?'selected':''}>${b}</option>`).join('');
@@ -233,6 +246,7 @@ function backupView(){return `<div class="panel"><div class="sec">Copy my data</
 const isObj=o=>o&&typeof o==='object'&&!Array.isArray(o);
 function unpack(t){
   const D=JSON.parse(t.trim()).data;
+  if(isObj(D)&&!D.flex)D.flex=[]; // backups from before flexible days
   if(!isObj(D)||!isObj(D.blocks)||!isObj(D.habits)||LISTS.some(l=>!Array.isArray(D[l]))||D.plan.length!==7||!D.plan.every(p=>Array.isArray(p)&&p.every(b=>LBL[b.c]&&Number.isFinite(b.s)&&Number.isFinite(b.d)&&b.k))) throw 0;
   const old=[...Object.keys(S.blocks),...Object.keys(S.habits)];
   S.blocks=D.blocks;S.habits=D.habits;LISTS.forEach(l=>{S[l]=D[l];lset(l,D[l]);mark('l-'+l)});
@@ -304,6 +318,7 @@ app.addEventListener('click',e=>{
   else if(a==='tadd'){const s=val('in-todo');if(!s)return;S.todos=[...S.todos,{id:uid(),t:s,m:+val('in-todom')||30,on:k,d:false}];clr('in-todo','in-todom');saveList('todos')}
   else if(a==='ttog'){S.todos=S.todos.map(x=>x.id===v?{...x,d:!x.d}:x);saveList('todos')}
   else if(a==='tdel'){S.todos=S.todos.filter(x=>x.id!==v);saveList('todos')}
+  else if(a==='flex'){S.flex=isFlex(d)?S.flex.filter(x=>x!==k):[...S.flex,k];U.editP=false;saveList('flex')}
   else if(a==='pedit')U.editP=!U.editP;
   else if(a==='pdel')editPlan(dow(d),P=>P.filter(b=>b.k!==v));
   else if(a==='padd')editPlan(dow(d),P=>{const e=P.filter(b=>b.n!=='Sleep').reduce((m,b)=>Math.max(m,b.s+b.d),420);return [...P,{s:Math.min(e,1410),n:'New block',note:'',d:30,c:'home',k:uid()}]});
