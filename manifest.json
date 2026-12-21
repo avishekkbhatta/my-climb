@@ -1,10 +1,10 @@
 {
-  "name": "My Climb",
-  "short_name": "My Climb",
+  "name": "My Day",
+  "short_name": "My Day",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#0e1526",
-  "theme_color": "#0e1526",
+  "background_color": "#121412",
+  "theme_color": "#121412",
   "icons": [{ "src": "icon.png", "sizes": "512x512", "type": "image/png" }]
 }
