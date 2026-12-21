@@ -18,7 +18,7 @@
 :root{color-scheme:light dark;--bg:#f4f2ee;--card:#fff;--ink:#1b1e1c;--mut:#666d68;--line:#e5e1da;--acc:#1f6b4f;--onacc:#fff;--ok:#1f6b4f;--study:#3b6ea5;--work:#8a6a4a;--fit:#1f6b4f;--yt:#b8402f;--biz:#7d4fb0;--home:#767d78;--task:#9a6212;--r:16px}
 @media(prefers-color-scheme:dark){:root{--bg:#121412;--card:#1c201d;--ink:#eef2ee;--mut:#98a19a;--line:#2d332e;--acc:#5fc79a;--onacc:#0c1f16;--ok:#5fc79a;--study:#82aede;--work:#c9a27a;--fit:#5fc79a;--yt:#e58a7c;--biz:#b795e0;--home:#98a19a;--task:#dba65c}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;min-height:100vh;padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+body{margin:0;font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;min-height:100vh;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;padding:0;text-align:inherit}
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 h1,.num{letter-spacing:-.02em;font-weight:700}
@@ -46,8 +46,13 @@ h1,.num{letter-spacing:-.02em;font-weight:700}
 .done .chk{background:var(--ok);border-color:var(--ok);color:var(--card)}.chk svg{width:15px;height:15px}
 .done .name,.done .n1{text-decoration:line-through;color:var(--mut)}
 .cur{box-shadow:inset 0 0 0 1.500px var(--acc)}.done{color:inherit}
-.fsw{display:flex;width:100%;justify-content:space-between;align-items:center;gap:12px;padding:6px 4px 16px}.fsw i{width:48px;height:28px;border-radius:28px;background:var(--line);position:relative;flex:none;transition:background .2s}.fsw i::after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}.fsw[aria-checked=true] i{background:var(--acc)}.fsw[aria-checked=true] i::after{transform:translateX(20px)}
-.flex{padding:4px 16px}.frow{display:flex;width:100%;align-items:center;gap:12px;min-height:44px;border-bottom:1px solid var(--line)}.frow .name{flex:1;min-width:0;overflow-wrap:anywhere;padding:6px 0}.frow .chk{width:22px;height:22px}.frow .chk svg{width:12px;height:12px}.ftot{display:flex;justify-content:space-between;padding:13px 0;font-size:14px;color:var(--mut)}.ftot b{color:var(--ink)}
+.fbar{display:flex;align-items:center;gap:10px;height:44px;margin-bottom:4px}.fnow{flex:1;min-width:0;font-size:13px;color:var(--mut);text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fnow b{color:var(--ink);font-weight:600}.fbar .ghost{padding:8px 12px;font-size:13px}
+.fsw{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;min-height:44px;flex:none}.fsw i{width:40px;height:24px;border-radius:24px;background:var(--line);position:relative;flex:none;transition:background .2s}.fsw i::after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}.fsw[aria-checked=true] i{background:var(--acc)}.fsw[aria-checked=true] i::after{transform:translateX(16px)}
+.day .top{padding:calc(env(safe-area-inset-top) + 8px) 20px 6px}.day .top h1{font-size:24px}.day .ring{width:50px;height:50px}.day .strip{padding-bottom:4px}.day .strip button{padding:5px 0}.day .add{margin:0}.day .add input,.day .add select,.day .add .btn{padding-top:9px;padding-bottom:9px}
+.flex{padding:2px 14px;margin-bottom:8px;overflow:hidden;--h:clamp(33px,calc((100vh - 332px - env(safe-area-inset-top) - env(safe-area-inset-bottom))/var(--n)),46px)}
+.frow{display:flex;align-items:center;border-bottom:1px solid var(--line)}.frow:last-child{border:0}.frow>button:first-child{flex:1;min-width:0;display:flex;align-items:center;gap:10px;min-height:var(--h)}.frow .name{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.frow .chk{width:21px;height:21px}.frow .chk svg{width:12px;height:12px}.frow .x{width:32px;height:32px;margin-right:-8px;font-size:20px}
+.ft{width:58px;flex:none;font-size:12px;color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap}.now1{background:color-mix(in srgb,var(--acc) 14%,transparent);margin:0 -14px;padding:0 14px}.now1 .ft{color:var(--acc);font-weight:700}
+.ftot{display:flex;justify-content:space-between;align-items:center;min-height:var(--h);font-size:14px;color:var(--mut)}.ftot b{color:var(--ink)}
 .free{color:var(--mut);font-size:13px;padding:6px 14px 14px}
 .habit{display:block;width:100%;background:var(--card);border-radius:var(--r);padding:14px;margin-bottom:8px}.habit .h{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .pills{display:flex;gap:5px;margin-top:12px}.pills i{flex:1;height:8px;border-radius:4px;background:var(--line)}.pills .y{background:var(--ok)}
@@ -202,31 +207,25 @@ function strip(){
   return '<div class="strip">'+DAYS.map((n,j)=>{const d=addD(m,j);return `<button class="${ds(d)===k?'on':''}" data-act="day" data-v="${ds(d)}">${n}<b>${d.getDate()}</b></button>`}).join('')+'</div>';
 }
 function ring(p){const c=2*Math.PI*23;return `<svg class="ring" viewBox="0 0 58 58" role="img" aria-label="${pct(p)} done"><circle cx="29" cy="29" r="23" fill="none" stroke="var(--line)" stroke-width="5"/>${p?`<circle cx="29" cy="29" r="23" fill="none" stroke="var(--acc)" stroke-width="5" stroke-linecap="round" stroke-dasharray="${c*p} ${c}" transform="rotate(-90 29 29)"/>`:''}<text x="29" y="33.500" text-anchor="middle">${pct(p)}</text></svg>`}
-function nowCard(){
+function nowCard(){ // one line: what is on and how long is left
   const n=new Date(),m=n.getHours()*60+n.getMinutes(),P=plan(today),cur=m<420?{n:'Sleep',s:0,d:420}:P.find(b=>m>=b.s&&m<b.s+b.d),next=P.find(b=>b.s>m);
-  const end=cur?cur.s+cur.d:next?next.s:1440;
-  return `<div class="now"><div class="t"><div class="k">Right now</div><div class="n">${cur?esc(cur.n):'Free time'}</div><div class="k">${next?'Next: '+esc(next.n)+', '+t12(next.s):'Last one for today'}</div></div><div class="left"><b class="num">${hm(end-m)}</b><span class="k">left</span></div></div>`;
+  if(!cur&&!next) return P.length?'Done for today':'Schedule';
+  return `<b>${cur?esc(cur.n):'Free time'}</b> ${hm((cur?cur.s+cur.d:next.s)-m)} left`;
 }
-function flexView(d){
-  const k=ds(d),B=S.blocks[k]||{};
-  const L=[...dayBlocks(d).map(b=>({n:b.n,m:b.d,c:b.c,on:!!B[b.k],a:'blk',v:b.k})),...todosOn(k).map(t=>({n:t.t,m:t.m,c:'task',on:t.d,a:'ttog',v:t.id}))];
+// The day as one compact list. Rows share the free height, so the whole day fits the screen on most phones.
+function dayList(d){
+  const k=ds(d),B=S.blocks[k]||{},fx=isFlex(d),n=new Date(),m=n.getHours()*60+n.getMinutes(),isT=k===ds(today);
+  const L=[...dayBlocks(d).map(b=>({n:b.n,m:b.d,c:b.c,on:!!B[b.k],a:'blk',v:b.k,t:t12(b.s),cur:!fx&&isT&&m>=b.s&&m<b.s+b.d})),...todosOn(k).map(t=>({n:t.t,m:t.m,c:'task',on:t.d,a:'ttog',v:t.id,t:'Task'}))];
   const left=L.filter(x=>!x.on).reduce((a,x)=>a+x.m,0);
-  return `<div class="panel flex">${L.map(x=>`<button class="frow ${x.on?'done':''}" style="--c:var(--${x.c})" data-act="${x.a}" data-v="${esc(x.v)}" aria-pressed="${x.on}">${tick}<span class="name">${esc(x.n)}</span><span class="dur">${hm(x.m)}</span></button>`).join('')||'<div class="empty">Nothing to fit in today.</div>'}${L.length?`<div class="ftot"><span>${left?'Time still needed':'All done'}</span><b>${left?hm(left):''}</b></div>`:''}</div>`;
+  if(!L.length) return `<div class="empty">${fx?'Nothing to fit in today.':'Nothing planned. Tap Edit to add time blocks, or bring your data over under More, Backup.'}</div>`;
+  return `<div class="panel flex" style="--n:${L.length+(fx?1:0)}">${L.map(x=>`<div class="frow ${x.on?'done':''} ${x.cur?'now1':''}" style="--c:var(--${x.c})"><button data-act="${x.a}" data-v="${esc(x.v)}" aria-pressed="${x.on}">${fx?'':`<span class="ft">${x.t}</span>`}${tick}<span class="name">${esc(x.n)}</span><span class="dur">${hm(x.m)}</span></button>${x.a==='ttog'?`<button class="x" data-act="tdel" data-v="${esc(x.v)}" aria-label="Delete ${esc(x.n)}">×</button>`:''}</div>`).join('')}${fx?`<div class="ftot"><span>${left?'Time still needed':'All done'}</span><b>${left?hm(left):''}</b></div>`:''}</div>`;
 }
 const addTask=()=>`<div class="add"><input id="in-todo" placeholder="Add a task" aria-label="Task"><select id="in-todom" aria-label="Time for the task">${[15,30,45,60,90,120].map(x=>`<option value="${x}" ${x===30?'selected':''}>${hm(x)}</option>`).join('')}</select><button class="btn" data-act="tadd">Add</button></div>`;
 function todayView(){
-  const d=selDate(),k=ds(d),isT=k===ds(today),B=S.blocks[k]||{},n=new Date(),m=n.getHours()*60+n.getMinutes(),T=todosOn(k);
-  let end=420,list='';
-  for(const b of plan(d)){
-    if(b.s>end) list+=`<div class="item"><span></span><div class="free">Free time, ${hm(b.s-end)} from ${t12(end)}</div></div>`;
-    end=Math.max(end,b.s+b.d);
-    list+=`<div class="item"><div class="time">${t12(b.s)}</div><button class="card ${B[b.k]?'done':''} ${isT&&m>=b.s&&m<b.s+b.d?'cur':''}" style="--c:var(--${b.c})" data-act="blk" data-v="${esc(b.k)}" aria-pressed="${!!B[b.k]}">${tick}<span class="txt"><span class="name">${esc(b.n)}</span><span class="meta">${esc(b.note)||'Until '+t12(b.s+b.d)}</span></span><span class="dur">${hm(b.d)}</span></button></div>`;
-  }
-  return head(isT?'Today':d.toLocaleDateString('en-CA',{weekday:'long'}),d.toLocaleDateString('en-CA',{weekday:'long',month:'long',day:'numeric'}),ring(share(d)))+strip()+`<div class="wrap"><button class="fsw" role="switch" aria-checked="${isFlex(d)}" data-act="flex"><span><span class="name">Flexible day</span><span class="meta">Just the list, no set times</span></span><i></i></button>`+(isFlex(d)?`${flexView(d)}${addTask()}<div class="sync" id="sync">${syncMsg}</div></div>`:`${isT?`<div class="panel" id="now">${nowCard()}</div>`:''}
-  <div class="sec"><span>Tasks for ${isT?'today':md(d)}</span><small>${T.length?hm(T.reduce((a,t)=>a+t.m,0))+' planned':''}</small></div>
-  ${T.map(t=>`<div class="row ${t.d?'done':''}" style="--c:var(--task)"><button data-act="ttog" data-v="${esc(t.id)}" aria-label="Mark ${esc(t.t)} done">${tick}</button><span class="n1">${esc(t.t)}</span><span class="dur">${hm(t.m)}</span><button class="x" data-act="tdel" data-v="${esc(t.id)}" aria-label="Delete">×</button></div>`).join('')}
-  ${addTask()}
-  <div class="sec"><span>Schedule <small>${plan(d).filter(b=>B[b.k]).length} of ${plan(d).length} done</small></span><button class="ghost" data-act="pedit">${U.editP?'Done':'Edit'}</button></div>${U.editP?planEditor(d):list||'<div class="empty">Nothing planned. Tap Edit to add time blocks, or bring your data over under More, Backup.</div>'}<div class="sync" id="sync">${syncMsg}</div></div>`);
+  const d=selDate(),isT=ds(d)===ds(today),fx=isFlex(d),edit=U.editP&&!fx;
+  return `<div class="day">${head(isT?'Today':d.toLocaleDateString('en-CA',{weekday:'long'}),d.toLocaleDateString('en-CA',{weekday:'long',month:'long',day:'numeric'}),ring(share(d)))}${strip()}<div class="wrap">
+  <div class="fbar"><button class="fsw" role="switch" aria-checked="${fx}" data-act="flex"><i></i><span>Flexible day</span></button>${fx?'':`<span class="fnow" ${isT?'id="now"':''}>${isT?nowCard():''}</span><button class="ghost" data-act="pedit">${edit?'Done':'Edit'}</button>`}</div>
+  ${edit?planEditor(d):dayList(d)}${addTask()}${/only|retry/.test(syncMsg)?`<div class="sync" id="sync">${syncMsg}</div>`:''}</div></div>`;
 }
 // Schedule editor: changes repeat every week on that weekday. A block keeps its key, so past ticks stay with it.
 const opts=(o,v)=>o.map(([a,b])=>`<option value="${a}" ${String(a)===String(v)?'selected':''}>${b}</option>`).join('');
@@ -242,7 +241,7 @@ const editPlan=(j,f)=>{const P=JSON.parse(JSON.stringify(plans()));P[j]=f(P[j]||
 const pack=()=>JSON.stringify({app:'my-climb',v:1,data:{blocks:S.blocks,habits:S.habits,...Object.fromEntries(LISTS.map(l=>[l,l==='plan'?plans():l==='habitList'?habs():S[l]]))}});
 let bk='';
 function backupView(){return `<div class="panel"><div class="sec">Copy my data</div><p class="meta" style="margin:0 0 12px">Copies your schedule, ticks, notes and lists as text. Paste it into the phone app, or keep it in Notes as a backup.</p><button class="btn" style="width:100%;text-align:center" data-act="bcopy">Copy my data</button>${bk?`<textarea id="bk-out" rows="4" readonly style="margin-top:10px" aria-label="Your data">${esc(bk)}</textarea>`:''}</div>
-<div class="panel"><div class="sec">Bring data in</div><p class="meta" style="margin:0 0 12px">Paste copied data here. It replaces what is in this planner.</p><textarea id="in-restore" rows="4" placeholder="Paste here" aria-label="Paste copied data"></textarea><button class="btn" style="width:100%;text-align:center;margin-top:10px" data-act="brest">Replace with this data</button></div>`}
+<div class="sync" style="padding:0 0 14px">${syncMsg}</div><div class="panel"><div class="sec">Bring data in</div><p class="meta" style="margin:0 0 12px">Paste copied data here. It replaces what is in this planner.</p><textarea id="in-restore" rows="4" placeholder="Paste here" aria-label="Paste copied data"></textarea><button class="btn" style="width:100%;text-align:center;margin-top:10px" data-act="brest">Replace with this data</button></div>`}
 const isObj=o=>o&&typeof o==='object'&&!Array.isArray(o);
 function unpack(t){
   const D=JSON.parse(t.trim()).data;
