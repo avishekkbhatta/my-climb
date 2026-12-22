@@ -49,10 +49,12 @@ h1,.num{letter-spacing:-.02em;font-weight:700}
 .fbar{display:flex;align-items:center;gap:10px;height:44px;margin-bottom:4px}.fnow{flex:1;min-width:0;font-size:13px;color:var(--mut);text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fnow b{color:var(--ink);font-weight:600}.fbar .ghost{padding:8px 12px;font-size:13px}
 .fsw{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;min-height:44px;flex:none}.fsw i{width:40px;height:24px;border-radius:24px;background:var(--line);position:relative;flex:none;transition:background .2s}.fsw i::after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}.fsw[aria-checked=true] i{background:var(--acc)}.fsw[aria-checked=true] i::after{transform:translateX(16px)}
 .day .top{padding:calc(env(safe-area-inset-top) + 8px) 20px 6px}.day .top h1{font-size:24px}.day .ring{width:50px;height:50px}.day .strip{padding-bottom:4px}.day .strip button{padding:5px 0}.day .add{margin:0}.day .add input,.day .add select,.day .add .btn{padding-top:9px;padding-bottom:9px}
-.flex{padding:2px 14px;margin-bottom:8px;overflow:hidden;--h:clamp(33px,calc((100vh - 332px - env(safe-area-inset-top) - env(safe-area-inset-bottom))/var(--n)),46px)}
+.flex{padding:2px 14px;margin-bottom:8px;overflow:hidden;--h:clamp(33px,calc((100vh - 374px - env(safe-area-inset-top) - env(safe-area-inset-bottom))/var(--n)),46px)}
 .frow{display:flex;align-items:center;border-bottom:1px solid var(--line)}.frow:last-child{border:0}.frow>button:first-child{flex:1;min-width:0;display:flex;align-items:center;gap:10px;min-height:var(--h)}.frow .name{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.frow .chk{width:21px;height:21px}.frow .chk svg{width:12px;height:12px}.frow .x{width:32px;height:32px;margin-right:-8px;font-size:20px}
 .ft{width:58px;flex:none;font-size:12px;color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap}.now1{background:color-mix(in srgb,var(--acc) 14%,transparent);margin:0 -14px;padding:0 14px}.now1 .ft{color:var(--acc);font-weight:700}
 .ftot{display:flex;justify-content:space-between;align-items:center;min-height:var(--h);font-size:14px;color:var(--mut)}.ftot b{color:var(--ink)}
+.nbar{display:flex;width:100%;align-items:center;justify-content:space-between;gap:12px;height:40px;padding:0 6px;font-size:14px;color:var(--mut)}.nbar span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nbar b{color:var(--acc);font-weight:600;flex:none}
+.ntxt{white-space:pre-line;overflow-wrap:anywhere}.nrow{padding:11px 0;border-top:1px solid var(--line);font-size:15px}.nrow:first-of-type{border:0}.sec+.nrow{border:0}.nrow .meta{margin-top:3px}.cal .c{position:relative}.cal .nt::after{content:"";position:absolute;bottom:5px;left:50%;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--acc)}
 .free{color:var(--mut);font-size:13px;padding:6px 14px 14px}
 .habit{display:block;width:100%;background:var(--card);border-radius:var(--r);padding:14px;margin-bottom:8px}.habit .h{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .pills{display:flex;gap:5px;margin-top:12px}.pills i{flex:1;height:8px;border-radius:4px;background:var(--line)}.pills .y{background:var(--ok)}
@@ -195,7 +197,7 @@ function weekTotals(m){
   return {cat,days,s,d,free};
 }
 // ---------- views ----------
-const U={tab:'Today',sel:null,editH:false,editP:false,sv:'Week',wOff:0,mOff:0,yOff:0,pl:'Notes',mv:'Watch',drafts:{}};
+const U={tab:'Today',sel:null,editH:false,editP:false,note:false,sv:'Week',wOff:0,mOff:0,yOff:0,pl:'Notes',mv:'Watch',drafts:{}};
 const selDate=()=>U.sel?pd(U.sel):today;
 const seg=(act,cur,o)=>`<div class="seg">${o.map(([v,l])=>`<button class="${cur===v?'on':''}" data-act="${act}" data-v="${v}">${l}</button>`).join('')}</div>`;
 const head=(t,p,r='')=>`<div class="top"><div><h1>${t}</h1><p>${p}</p></div>${r}</div>`;
@@ -210,7 +212,21 @@ function ring(p){const c=2*Math.PI*23;return `<svg class="ring" viewBox="0 0 58 
 function nowCard(){ // one line: what is on and how long is left
   const n=new Date(),m=n.getHours()*60+n.getMinutes(),P=plan(today),cur=m<420?{n:'Sleep',s:0,d:420}:P.find(b=>m>=b.s&&m<b.s+b.d),next=P.find(b=>b.s>m);
   if(!cur&&!next) return P.length?'Done for today':'Schedule';
-  return `<b>${cur?esc(cur.n):'Free time'}</b> ${hm((cur?cur.s+cur.d:next.s)-m)} left`;
+  return `${cur?'':'Free time, '}<b>${hm((cur?cur.s+cur.d:next.s)-m)}</b> left`;
+}
+// Notes belong to a day (on) and remember when they were written (at).
+const stamp=n=>{
+  if(!n.on) return 'No date';
+  const d=pd(n.on),day=DAYS[dow(d)]+', '+md(d); if(!n.at) return day;
+  const a=new Date(n.at),t=t12(a.getHours()*60+a.getMinutes());
+  return ds(a)===n.on?day+', '+t:day+', written '+md(a)+', '+t;
+};
+const newNote=(t,on)=>{S.notes=[{t,d:false,on,at:new Date().toISOString()},...S.notes];saveList('notes')};
+const notesIn=(a,b,cur)=>S.notes.map((n,i)=>({...n,i})).filter(n=>n.on?n.on>=a&&n.on<=b:cur).sort((x,y)=>(y.on||'').localeCompare(x.on||'')||(y.at||'').localeCompare(x.at||''));
+const noteRows=(L,none)=>L.map(n=>`<div class="nrow"><span class="ntxt">${esc(n.t)}</span><span class="meta">${stamp(n)}</span></div>`).join('')||`<div class="empty">${none}</div>`;
+function noteView(d){
+  const k=ds(d),L=notesIn(k,k,false),w=k===ds(today)?'today':DAYS[dow(d)]+', '+md(d);
+  return `<div class="panel"><textarea id="in-note" rows="5" placeholder="Write a note for ${w}" aria-label="Note for ${w}"></textarea><button class="btn" style="width:100%;text-align:center;margin-top:10px" data-act="nadd">Save note</button></div>${L.map(n=>`<div class="row"><span class="n1 ntxt">${esc(n.t)}<span class="meta">${stamp(n)}</span></span><button class="x" data-act="del" data-l="notes" data-v="${n.i}" aria-label="Delete note">×</button></div>`).join('')||`<div class="empty">No notes for ${w} yet.</div>`}`;
 }
 // The day as one compact list. Rows share the free height, so the whole day fits the screen on most phones.
 function dayList(d){
@@ -221,11 +237,12 @@ function dayList(d){
   return `<div class="panel flex" style="--n:${L.length+(fx?1:0)}">${L.map(x=>`<div class="frow ${x.on?'done':''} ${x.cur?'now1':''}" style="--c:var(--${x.c})"><button data-act="${x.a}" data-v="${esc(x.v)}" aria-pressed="${x.on}">${fx?'':`<span class="ft">${x.t}</span>`}${tick}<span class="name">${esc(x.n)}</span><span class="dur">${hm(x.m)}</span></button>${x.a==='ttog'?`<button class="x" data-act="tdel" data-v="${esc(x.v)}" aria-label="Delete ${esc(x.n)}">×</button>`:''}</div>`).join('')}${fx?`<div class="ftot"><span>${left?'Time still needed':'All done'}</span><b>${left?hm(left):''}</b></div>`:''}</div>`;
 }
 const addTask=()=>`<div class="add"><input id="in-todo" placeholder="Add a task" aria-label="Task"><select id="in-todom" aria-label="Time for the task">${[15,30,45,60,90,120].map(x=>`<option value="${x}" ${x===30?'selected':''}>${hm(x)}</option>`).join('')}</select><button class="btn" data-act="tadd">Add</button></div>`;
+function noteBar(d){const k=ds(d),L=notesIn(k,k,false);return `<button class="nbar" data-act="note"><span>${L.length?esc(L[0].t):'Write a note'}</span><b>${L.length?L.length+(L.length===1?' note':' notes'):'+'}</b></button>`}
 function todayView(){
   const d=selDate(),isT=ds(d)===ds(today),fx=isFlex(d),edit=U.editP&&!fx;
   return `<div class="day">${head(isT?'Today':d.toLocaleDateString('en-CA',{weekday:'long'}),d.toLocaleDateString('en-CA',{weekday:'long',month:'long',day:'numeric'}),ring(share(d)))}${strip()}<div class="wrap">
-  <div class="fbar"><button class="fsw" role="switch" aria-checked="${fx}" data-act="flex"><i></i><span>Flexible day</span></button>${fx?'':`<span class="fnow" ${isT?'id="now"':''}>${isT?nowCard():''}</span><button class="ghost" data-act="pedit">${edit?'Done':'Edit'}</button>`}</div>
-  ${edit?planEditor(d):dayList(d)}${addTask()}${/only|retry/.test(syncMsg)?`<div class="sync" id="sync">${syncMsg}</div>`:''}</div></div>`;
+  <div class="fbar"><button class="fsw" role="switch" aria-checked="${fx}" data-act="flex"><i></i><span>Flexible day</span></button>${U.note?`<span class="fnow"></span><button class="ghost" data-act="note">Back to list</button>`:fx?'':`<span class="fnow" ${isT?'id="now"':''}>${isT?nowCard():''}</span><button class="ghost" data-act="pedit">${edit?'Done':'Edit'}</button>`}</div>
+  ${U.note?noteView(d):(edit?planEditor(d):dayList(d))+addTask()+noteBar(d)}${/only|retry/.test(syncMsg)?`<div class="sync" id="sync">${syncMsg}</div>`:''}</div></div>`;
 }
 // Schedule editor: changes repeat every week on that weekday. A block keeps its key, so past ticks stay with it.
 const opts=(o,v)=>o.map(([a,b])=>`<option value="${a}" ${String(a)===String(v)?'selected':''}>${b}</option>`).join('');
@@ -241,9 +258,28 @@ const editPlan=(j,f)=>{const P=JSON.parse(JSON.stringify(plans()));P[j]=f(P[j]||
 const pack=()=>JSON.stringify({app:'my-climb',v:1,data:{blocks:S.blocks,habits:S.habits,...Object.fromEntries(LISTS.map(l=>[l,l==='plan'?plans():l==='habitList'?habs():S[l]]))}});
 let bk='';
 function backupView(){return `<div class="panel"><div class="sec">Copy my data</div><p class="meta" style="margin:0 0 12px">Copies your schedule, ticks, notes and lists as text. Paste it into the phone app, or keep it in Notes as a backup.</p><button class="btn" style="width:100%;text-align:center" data-act="bcopy">Copy my data</button>${bk?`<textarea id="bk-out" rows="4" readonly style="margin-top:10px" aria-label="Your data">${esc(bk)}</textarea>`:''}</div>
-<div class="sync" style="padding:0 0 14px">${syncMsg}</div><div class="panel"><div class="sec">Bring data in</div><p class="meta" style="margin:0 0 12px">Paste copied data here. It replaces what is in this planner.</p><textarea id="in-restore" rows="4" placeholder="Paste here" aria-label="Paste copied data"></textarea><button class="btn" style="width:100%;text-align:center;margin-top:10px" data-act="brest">Replace with this data</button></div>`}
+<div class="sync" style="padding:0 0 14px">${syncMsg}</div><div class="panel"><div class="sec">Bring data in</div><p class="meta" style="margin:0 0 12px">Paste copied data to replace everything here, or a schedule from Claude to change only your schedule.</p><textarea id="in-restore" rows="4" placeholder="Paste here" aria-label="Paste copied data"></textarea><button class="btn" style="width:100%;text-align:center;margin-top:10px" data-act="brest">Use this text</button></div>`}
 const isObj=o=>o&&typeof o==='object'&&!Array.isArray(o);
+// Schedule text: a "MY DAY SCHEDULE" line, then day lines (Mon Wed Fri), each followed by "HH:MM minutes area name".
+function readSchedule(t){
+  const P=[[],[],[],[],[],[],[]];let days=[];
+  for(const l of t.split('\n').slice(1).map(x=>x.trim()).filter(Boolean)){
+    const w=l.split(/\s+/);
+    if(w.every(x=>DAYS.includes(x))){days=w.map(x=>DAYS.indexOf(x));continue}
+    const m=l.match(/^(\d\d):(\d\d) (\d+) (\w+) (.+)$/); if(!m||!LBL[m[4]]||!days.length) throw 0;
+    days.forEach(j=>P[j].push({s:+m[1]*60+ +m[2],n:m[5],note:'',d:+m[3],c:m[4]}));
+  }
+  if(P.some(p=>!p.length)) throw 0;
+  S.plan=P.map((p,j)=>{ // reuse the key of the same block, so its ticks stay
+    const old=[...(plans()[j]||[])],take=f=>{const i=old.findIndex(f);return i<0?null:old.splice(i,1)[0].k};
+    p.forEach(b=>b.k=take(o=>o.n===b.n));
+    p.forEach((b,i)=>b.k=b.k||take(o=>o.s===b.s)||uid()+j+'x'+i);
+    return p.sort((a,b)=>a.s-b.s);
+  });
+  saveList('plan');
+}
 function unpack(t){
+  if(/^\s*MY DAY SCHEDULE/.test(t)) return readSchedule(t.trim());
   const D=JSON.parse(t.trim()).data;
   if(isObj(D)&&!D.flex)D.flex=[]; // backups from before flexible days
   if(!isObj(D)||!isObj(D.blocks)||!isObj(D.habits)||LISTS.some(l=>!Array.isArray(D[l]))||D.plan.length!==7||!D.plan.every(p=>Array.isArray(p)&&p.every(b=>LBL[b.c]&&Number.isFinite(b.s)&&Number.isFinite(b.d)&&b.k))) throw 0;
@@ -268,21 +304,21 @@ const nav=(act,label,off)=>`<div class="mnav"><button class="ib" data-act="${act
 function statsView(){
   const sg=seg('sv',U.sv,[['Week','Week'],['Month','Month'],['Year','Year']]);
   if(U.sv==='Week'){
-    const m=addD(today,U.wOff*7-dow(today)),e=addD(m,6),W=weekTotals(m),a=ds(m),b=ds(e),N=S.notes.filter(n=>n.on?n.on>=a&&n.on<=b:!U.wOff);
+    const m=addD(today,U.wOff*7-dow(today)),e=addD(m,6),W=weekTotals(m),a=ds(m),b=ds(e),N=notesIn(a,b,!U.wOff);
     return head('Stats','Your time this week')+`<div class="wrap">${sg}<div class="panel">${nav('wo',`${md(m)} to ${md(e)}`,U.wOff)}${W.days.map(r=>`<div class="drow ${ds(r.x)===ds(today)?'td':''}"><b>${DAYS[dow(r.x)]}, ${md(r.x)}</b>${bar(r.s?r.d/r.s:0)}<span class="v">${hm(r.d)} / ${hm(r.s)}</span></div>`).join('')}</div>
     <div class="kpis">${kpi(hm(W.d),'Done')}${kpi(hm(W.s-W.d),'Remaining')}${kpi(hm(W.free),'Free time')}</div>
     <div class="panel"><div class="sec">Time used by area</div>${Object.keys(LBL).filter(c=>W.cat[c]).map(c=>{const [s,d]=W.cat[c];return `<div style="padding:8px 0"><div style="display:flex;justify-content:space-between;font-size:14px;margin-bottom:6px;gap:8px"><b style="font-weight:600"><span class="dot" style="background:var(--${c})"></span>${LBL[c]}</b><span style="color:var(--mut)">${hm(d)} of ${hm(s)}, ${hm(s-d)} left</span></div><div class="bar"><i style="width:${Math.round(d/s*100)}%;background:var(--${c})"></i></div></div>`}).join('')}</div>
-    <div class="panel"><div class="sec">Notes this week</div>${N.map(n=>`<div class="lrow"><span>${esc(n.t)}</span><span class="v">${n.on?DAYS[dow(pd(n.on))]+', '+md(pd(n.on)):'No date'}</span></div>`).join('')||'<div class="empty">No notes this week.</div>'}</div></div>`;
+    <div class="panel"><div class="sec">Notes this week</div>${noteRows(N,'No notes this week.')}</div></div>`;
   }
   if(U.sv==='Month'){
-    const f=new Date(today.getFullYear(),today.getMonth()+U.mOff,1),l=new Date(f.getFullYear(),f.getMonth()+1,0),r=range(f,l);let c=DAYS.map(d=>`<div class="hd">${d[0]}</div>`).join('')+'<div></div>'.repeat(dow(f));
-    for(let d=f;d<=l;d=addD(d,1)) c+=d>today?`<div class="c fut">${d.getDate()}</div>`:`<div class="c ${ds(d)===ds(today)?'td':''}" style="--p:${Math.round(share(d)*100)}%">${d.getDate()}</div>`;
-    return head('Stats','Greener days had more done')+`<div class="wrap">${sg}<div class="panel">${nav('mo',MONTHS[f.getMonth()]+' '+f.getFullYear(),U.mOff)}<div class="cal">${c}</div></div><div class="kpis">${kpi(pct(r.h),'Habits')}${kpi(pct(r.b),'Schedule')}${kpi(r.top,'Perfect days')}</div><div class="panel"><div class="sec">Habits this month</div>${habRows(r)}</div></div>`;
+    const f=new Date(today.getFullYear(),today.getMonth()+U.mOff,1),l=new Date(f.getFullYear(),f.getMonth()+1,0),r=range(f,l),N=notesIn(ds(f),ds(l),!U.mOff),has=new Set(N.map(n=>n.on));let c=DAYS.map(d=>`<div class="hd">${d[0]}</div>`).join('')+'<div></div>'.repeat(dow(f));
+    for(let d=f;d<=l;d=addD(d,1)) c+=d>today?`<div class="c fut ${has.has(ds(d))?'nt':''}">${d.getDate()}</div>`:`<div class="c ${ds(d)===ds(today)?'td':''} ${has.has(ds(d))?'nt':''}" style="--p:${Math.round(share(d)*100)}%">${d.getDate()}</div>`;
+    return head('Stats','Greener days had more done. A dot means a note.')+`<div class="wrap">${sg}<div class="panel">${nav('mo',MONTHS[f.getMonth()]+' '+f.getFullYear(),U.mOff)}<div class="cal">${c}</div></div><div class="kpis">${kpi(pct(r.h),'Habits')}${kpi(pct(r.b),'Schedule')}${kpi(r.top,'Perfect days')}</div><div class="panel"><div class="sec">Notes this month</div>${noteRows(N,'No notes this month.')}</div><div class="panel"><div class="sec">Habits this month</div>${habRows(r)}</div></div>`;
   }
   const y=today.getFullYear()+U.yOff,r=range(new Date(y,0,1),new Date(y,11,31));
   return head('Stats','Habits finished each month')+`<div class="wrap">${sg}<div class="panel">${nav('yo',y,U.yOff)}${MONTHS.map((n,i)=>{const q=range(new Date(y,i,1),new Date(y,i+1,0));return `<div class="drow" style="grid-template-columns:40px 1fr 60px"><b>${n}</b>${bar(q.h)}<span class="v">${q.n?pct(q.h):''}</span></div>`}).join('')}</div><div class="kpis">${kpi(pct(r.h),'Habits')}${kpi(pct(r.b),'Schedule')}${kpi(r.top,'Perfect days')}</div><div class="panel"><div class="sec">Habits this year</div>${habRows(r)}</div></div>`;
 }
-const rowsOf=l=>S[l].map((x,i)=>`<div class="row ${x.d?'done':''}"><button data-act="tog" data-l="${l}" data-v="${i}" aria-label="Mark ${esc(x.t)} done">${tick}</button><span class="n1">${esc(x.t)}</span><button class="x" data-act="del" data-l="${l}" data-v="${i}" aria-label="Delete">×</button></div>`).join('')||'<div class="empty">Nothing here yet.</div>';
+const rowsOf=l=>S[l].map((x,i)=>`<div class="row ${x.d?'done':''}"><button data-act="tog" data-l="${l}" data-v="${i}" aria-label="Mark ${esc(x.t)} done">${tick}</button><span class="n1 ntxt">${esc(x.t)}${l==='notes'?`<span class="meta">${stamp(x)}</span>`:''}</span><button class="x" data-act="del" data-l="${l}" data-v="${i}" aria-label="Delete">×</button></div>`).join('')||'<div class="empty">Nothing here yet.</div>';
 const listView=(l,ph)=>`<div class="add"><input id="in-${l}" placeholder="${ph}" aria-label="${ph}"><button class="btn" data-act="add" data-l="${l}">Add</button></div>${rowsOf(l)}`;
 function mealsView(){return `<div class="panel"><div class="add"><input id="in-mealt" placeholder="Meal title" aria-label="Meal title"></div><textarea id="in-meali" rows="4" placeholder="Items, one per line" aria-label="Meal items"></textarea><button class="btn" style="margin-top:10px;width:100%;text-align:center" data-act="mealadd">Save meal</button></div>${S.meals.map((m,i)=>`<div class="panel ${m.d?'done':''}"><div style="display:flex;align-items:center;gap:12px"><button data-act="tog" data-l="meals" data-v="${i}" aria-label="Mark ${esc(m.t)} done">${tick}</button><b class="n1">${esc(m.t)}</b><button class="x" data-act="del" data-l="meals" data-v="${i}" aria-label="Delete">×</button></div>${(m.items||[]).length?`<ul style="margin:8px 0 0;padding-left:20px;line-height:1.6">${m.items.map(s=>`<li>${esc(s)}</li>`).join('')}</ul>`:''}</div>`).join('')||'<div class="empty">No meals yet.</div>'}`}
 function exView(){let last='';return `<div class="panel"><div class="add"><input id="in-exn" placeholder="Exercise" aria-label="Exercise"></div><div class="add" style="margin:0"><input id="in-exd" placeholder="3x10 @ 40 kg" aria-label="Sets, reps and weight"><button class="btn" data-act="exadd">Log</button></div></div>${S.exlog.map((x,i)=>({...x,i})).sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:a.i-b.i).map(x=>{const h=x.d!==last?`<div class="sec">${DAYS[dow(pd(x.d))]}, ${md(pd(x.d))}</div>`:'';last=x.d;return h+`<div class="row"><span class="n1">${esc(x.t)}<span class="meta">${esc(x.x)}</span></span><button class="x" data-act="del" data-l="exlog" data-v="${x.i}" aria-label="Delete">×</button></div>`}).join('')||'<div class="empty">No workouts logged yet.</div>'}`}
@@ -310,7 +346,7 @@ app.addEventListener('click',e=>{
   const t=e.target.closest('[data-act]');if(!t||t.disabled)return;
   const a=t.dataset.act,v=t.dataset.v,l=t.dataset.l,d=selDate(),k=ds(d);
   const flip=(T)=>{T[k]={...(T[k]||{})};if(T[k][v])delete T[k][v];else T[k][v]=true;saveDay(k)};
-  if(a==='tab'){U.tab=v;scrollTo(0,0)}
+  if(a==='tab'){U.tab=v;U.note=false;scrollTo(0,0)}
   else if(a==='day')U.sel=v===ds(today)?null:v;
   else if(a==='blk')flip(S.blocks);
   else if(a==='hab')flip(S.habits);
@@ -318,12 +354,14 @@ app.addEventListener('click',e=>{
   else if(a==='ttog'){S.todos=S.todos.map(x=>x.id===v?{...x,d:!x.d}:x);saveList('todos')}
   else if(a==='tdel'){S.todos=S.todos.filter(x=>x.id!==v);saveList('todos')}
   else if(a==='flex'){S.flex=isFlex(d)?S.flex.filter(x=>x!==k):[...S.flex,k];U.editP=false;saveList('flex')}
+  else if(a==='note'){U.note=!U.note;scrollTo(0,0)}
+  else if(a==='nadd'){const s=val('in-note');if(!s)return;newNote(s,k);clr('in-note');toast('Note saved')}
   else if(a==='pedit')U.editP=!U.editP;
   else if(a==='pdel')editPlan(dow(d),P=>P.filter(b=>b.k!==v));
   else if(a==='padd')editPlan(dow(d),P=>{const e=P.filter(b=>b.n!=='Sleep').reduce((m,b)=>Math.max(m,b.s+b.d),420);return [...P,{s:Math.min(e,1410),n:'New block',note:'',d:30,c:'home',k:uid()}]});
   else if(a==='pcopy'){for(let j=0;j<5;j++)if(j!==dow(d))editPlan(j,()=>JSON.parse(JSON.stringify(plan(d))));toast('Monday to Friday now match')}
   else if(a==='bcopy'){bk=pack();const ok=()=>toast('Copied. Now paste it in the other app');(navigator.clipboard?navigator.clipboard.writeText(bk):Promise.reject()).then(ok,()=>{const o=document.getElementById('bk-out');if(o){o.focus();o.select()}toast('Hold the text box, Select All, then Copy')})}
-  else if(a==='brest'){try{unpack(val('in-restore'));clr('in-restore');bk='';toast('Your data is in')}catch(e){return toast('That text is not complete planner data. Copy it again.')}}
+  else if(a==='brest'){try{unpack(val('in-restore'));clr('in-restore');bk='';toast('Done. It\'s updated')}catch(e){return toast('That text is not complete planner data. Copy it again.')}}
   else if(a==='hedit')U.editH=!U.editH;
   else if(a==='hadd'){const s=val('in-newhab');if(!s)return;S.habitList=[...habs(),{id:uid(),name:s}];clr('in-newhab');saveList('habitList')}
   else if(a==='hdel'){S.habitList=habs().filter(h=>h.id!==v);saveList('habitList')}
@@ -331,7 +369,7 @@ app.addEventListener('click',e=>{
   else if(a==='wo')U.wOff=Math.min(0,U.wOff+ +v);
   else if(a==='mo')U.mOff=Math.min(0,U.mOff+ +v);
   else if(a==='yo')U.yOff=Math.min(0,U.yOff+ +v);
-  else if(a==='add'){const s=val('in-'+l);if(!s)return;S[l]=[{t:s,d:false,on:ds(today)},...S[l]];clr('in-'+l);saveList(l)}
+  else if(a==='add'){const s=val('in-'+l);if(!s)return;if(l==='notes'){newNote(s,ds(today));clr('in-notes');return render()}S[l]=[{t:s,d:false,on:ds(today)},...S[l]];clr('in-'+l);saveList(l)}
   else if(a==='mealadd'){const s=val('in-mealt');if(!s)return;S.meals=[{t:s,items:val('in-meali').split('\n').map(x=>x.trim()).filter(Boolean),d:false,on:ds(today)},...S.meals];clr('in-mealt','in-meali');saveList('meals')}
   else if(a==='exadd'){const s=val('in-exn');if(!s)return;S.exlog=[{d:ds(today),t:s,x:val('in-exd')},...S.exlog];clr('in-exn','in-exd');saveList('exlog')}
   else if(a==='tog'){S[l]=S[l].map((x,i)=>i===+v?{...x,d:!x.d}:x);saveList(l)}
